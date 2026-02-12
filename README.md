@@ -1,6 +1,6 @@
 # Burp Suite HTTP Request Code Generators
 
-A collection of Burp Suite extensions written in Jython that convert HTTP requests into executable code in various languages and formats. These plugins streamline security testing workflows by allowing you to right-click on HTTP requests in Burp and instantly generate equivalent code.
+A collection of Burp Suite Professional extensions written in Jython that convert HTTP requests into executable code in various languages and formats, refresh auth tokens, burp repeater handlers, and copy results from Intruder with out the need for saving them. These plugins streamline security testing workflows by allowing you to right-click on HTTP requests in Burp and instantly generate equivalent code, send multiple request to repeater, refresh authentication tokens and copy results without the need for saving them.
 
 ## Overview
 
@@ -16,7 +16,7 @@ All plugins integrate seamlessly into Burp Suite's context menu and automaticall
 ## Installation
 
 1. Open Burp Suite
-2. Navigate to **Extender ’ Extensions ’ Add**
+2. Navigate to **Extender â€™ Extensions â€™ Add**
 3. Set **Extension type** to **Python**
 4. Click **Select file** and choose the `.py` file you want to load
 5. Click **Next**
@@ -247,7 +247,7 @@ func postApiUsersCreate() (*http.Response, error) {
 
 Processes **multiple selected requests** from Burp history and generates a Python script that executes them in order. Perfect for:
 - Replaying multi-step workflows
-- Testing authentication flows (login ’ access protected resource)
+- Testing authentication flows (login â€™ access protected resource)
 - Automating complex test scenarios
 
 **Usage**: Select multiple requests in Burp (hold Ctrl/Cmd and click), then right-click and choose `sequenceit`.
@@ -446,7 +446,7 @@ func main() {
 
 ### Multi-Request Selection (sequenceit.py & gosequence.py)
 
-1. Navigate to Burp's **Proxy ’ HTTP history** or **Target ’ Site map**
+1. Navigate to Burp's **Proxy â€™ HTTP history** or **Target â€™ Site map**
 2. Hold **Ctrl** (Windows/Linux) or **Cmd** (Mac) and click to select multiple requests
 3. Right-click on any selected request
 4. Choose `sequenceit` or `gosequence`
@@ -489,8 +489,8 @@ Headers that HTTP clients handle automatically are filtered out:
 
 ### Extension Not Loading
 
-- Ensure Jython standalone JAR is configured in Burp (Extender ’ Options ’ Python Environment)
-- Check Burp's **Extender ’ Output** and **Errors** tabs for details
+- Ensure Jython standalone JAR is configured in Burp (Extender â€™ Options â€™ Python Environment)
+- Check Burp's **Extender â€™ Output** and **Errors** tabs for details
 - Verify you selected "Python" as the extension type
 
 ### Menu Item Not Appearing
