@@ -1,6 +1,11 @@
-# Burp Suite HTTP Request Code Generators
+# Burp Suite Extensions Collection
 
-A collection of Burp Suite Professional extensions written in Jython that convert HTTP requests into executable code in various languages and formats, refresh auth tokens, burp repeater handlers, and copy results from Intruder with out the need for saving them. These plugins streamline security testing workflows by allowing you to right-click on HTTP requests in Burp and instantly generate equivalent code, send multiple request to repeater, refresh authentication tokens and copy results without the need for saving them.
+A comprehensive collection of Burp Suite Professional extensions written in Jython that streamline security testing workflows. These plugins include:
+- **Code Generators**: Convert HTTP requests into executable code in various languages (Python, Go)
+- **Workflow Utilities**: Send multiple requests to Repeater, refresh authentication tokens, and copy Intruder results
+- **Token Management**: Automatically refresh and update authentication tokens in Repeater
+
+Right-click on HTTP requests in Burp to instantly generate code, manage authentication tokens, batch-send to Repeater, or export Intruder results.
 
 ## Overview
 
@@ -16,13 +21,31 @@ All plugins integrate seamlessly into Burp Suite's context menu and automaticall
 ## Installation
 
 1. Open Burp Suite
-2. Navigate to **Extender ’ Extensions ’ Add**
+2. Navigate to **Extender ' Extensions ' Add**
 3. Set **Extension type** to **Python**
 4. Click **Select file** and choose the `.py` file you want to load
 5. Click **Next**
 6. Verify the extension loaded successfully by checking Burp's console for the load message
 
-## Plugins (Simple to Advanced)
+## Plugin Index
+
+### Code Generators
+1. **requestsit.py** - Generate Python `requests` library code
+2. **goit.py** - Generate complete Go programs
+3. **gocurl.py** - Generate Go programs with curl-style output
+4. **gofunc.py** - Generate reusable Go functions
+5. **sequenceit.py** - Generate Python scripts for multi-request sequences
+6. **gosequence.py** - Generate Go programs for multi-request sequences
+
+### Workflow & Utilities
+7. **SendMultipleToRepeater.py** - Batch send requests to Repeater
+8. **SendMultipleToRepeaterCustomHeader.py** - Batch send with header customization
+9. **IntruderResultsCopier.py** - Export Intruder results to clipboard
+10. **TokenRefresher.py** - Auto-refresh authentication tokens in Repeater
+
+## Code Generator Plugins (Simple to Advanced)
+
+These plugins convert HTTP requests into executable code in various programming languages.
 
 ### 1. requestsit.py - Python Requests Generator
 
@@ -431,6 +454,191 @@ func main() {
 - **Cookie handling**: Uses `Cookie` header instead of `AddCookie()` to avoid Go's strict cookie value validation
 - **Error handling**: Stops execution on first error
 - **Clean separation**: Each request is a standalone, testable function
+
+---
+
+## Workflow & Utility Plugins
+
+These plugins enhance your Burp Suite workflow by automating common tasks and managing authentication tokens.
+
+### 7. SendMultipleToRepeater.py - Batch Send to Repeater
+
+**Menu Item**: `Send to Repeater (Multiple)`
+**Difficulty**: Basic
+**Use Case**: Quickly send multiple requests to Repeater for manual testing
+
+Sends multiple selected requests from Burp history, proxy, or site map to individual Repeater tabs. Perfect for:
+- Batch-testing multiple endpoints
+- Comparing responses across similar requests
+- Setting up multiple requests for manual manipulation
+
+**Usage**:
+1. Select multiple requests in Burp (hold Ctrl/Cmd and click)
+2. Right-click and choose `Send to Repeater (Multiple)`
+3. Each request opens in its own Repeater tab with a descriptive name based on the URL path
+
+**Key Features**:
+- Works in Proxy History, Target Site Map, Intruder Results, and Search Results
+- Auto-generates tab names from URL paths (truncates long paths)
+- Handles HTTPS/HTTP automatically
+- Preserves all headers, cookies, and request body
+
+---
+
+### 8. SendMultipleToRepeaterCustomHeader.py - Batch Send with Header Modification
+
+**Menu Item**: `Send to Repeater (Multiple + Custom Headers)`
+**Difficulty**: Intermediate
+**Use Case**: Send multiple requests to Repeater with custom header modifications
+
+Extended version of SendMultipleToRepeater that allows you to add, modify, or remove headers before sending to Repeater. Perfect for:
+- Testing with different authentication tokens
+- Adding custom headers to multiple requests
+- Removing problematic headers (e.g., security headers)
+- A/B testing with different User-Agent strings
+
+**Usage**:
+1. Select multiple requests in Burp (hold Ctrl/Cmd and click)
+2. Right-click and choose `Send to Repeater (Multiple + Custom Headers)`
+3. In the dialog:
+   - **Add/Modify Headers**: Enter headers in `Header-Name: value` format (one per line)
+   - **Remove Headers**: Enter header names to remove (one per line)
+4. Click OK to send all requests with modifications
+
+**Example Dialog Input**:
+```
+Add/Modify Headers:
+Authorization: Bearer new-token-here
+X-Custom-Header: test-value
+User-Agent: Custom-Agent/1.0
+
+Remove Headers:
+X-Forwarded-For
+Cookie
+```
+
+**Key Features**:
+- Interactive dialog for header customization
+- Add new headers or modify existing ones
+- Remove unwanted headers (case-insensitive matching)
+- All modifications applied to every selected request
+- Same tab-naming and protocol handling as basic version
+
+---
+
+### 9. IntruderResultsCopier.py - Export Intruder Results
+
+**Menu Item**: `Copy to Clipboard` (submenu with multiple options)
+**Difficulty**: Basic
+**Use Case**: Extract and analyze Intruder attack results without saving files
+
+Copies Intruder attack results directly to clipboard in various formats. Perfect for:
+- Quickly extracting payloads that triggered interesting responses
+- Exporting results to spreadsheets or analysis tools
+- Sharing specific results with team members
+- Documenting findings without manual copy-paste
+
+**Usage**:
+1. Run an Intruder attack
+2. Select result rows you want to export (hold Ctrl/Cmd for multiple)
+3. Right-click and choose `Copy to Clipboard`, then select format:
+   - **Copy Payloads**: Just the payloads used
+   - **Copy Status Codes**: HTTP status codes only
+   - **Copy Response Lengths**: Response sizes in bytes
+   - **Copy URLs**: Full URLs for each request
+   - **Copy as TSV**: Tab-separated (Payload, Status, Length)
+   - **Copy as CSV**: Comma-separated with quotes (Payload, Status, Length)
+
+**Example Output (TSV)**:
+```
+admin'	200	1543
+admin"	500	89
+admin' OR '1'='1	200	1543
+admin' --	403	234
+```
+
+**Example Output (CSV)**:
+```
+"admin'", 200, 1543
+"admin""", 500, 89
+"admin' OR '1'='1", 200, 1543
+"admin' --", 403, 234
+```
+
+**Key Features**:
+- Multiple export formats (payloads, status, length, URL, TSV, CSV)
+- Works with selected rows only
+- Handles CSV escaping (quotes in payloads)
+- Preview in Burp console
+- No file I/O required - direct clipboard copy
+
+---
+
+### 10. TokenRefresher.py - Automatic Token Management
+
+**Menu Item**: `Token Refresher` (context menu in Repeater)
+**Tab**: Adds a "Token Refresher" tab to Burp Suite
+**Difficulty**: Advanced
+**Use Case**: Automatically refresh authentication tokens for expired sessions
+
+Automatically executes an authentication request, extracts the token, and updates the Authorization header in your Repeater request. Perfect for:
+- Testing APIs with short-lived tokens
+- Avoiding manual token copy-paste
+- Maintaining active sessions during long testing sessions
+- Testing with frequently rotating credentials
+
+**Configuration** (in Token Refresher tab):
+
+1. **Authentication Request**: Paste raw HTTP request that returns a token
+   ```
+   POST /api/auth/login HTTP/1.1
+   Host: api.example.com
+   Content-Type: application/json
+
+   {"username":"testuser","password":"testpass"}
+   ```
+
+2. **Extraction Method**: Choose `json` or `regex`
+   - JSON: Use dot notation (e.g., `access_token` or `data.token`)
+   - Regex: Use regex pattern (e.g., `"token":"([^"]+)"`)
+
+3. **Extraction Pattern**: The JSON key path or regex pattern
+
+4. **Token Location**: `header` (updates request header) or `body` (future use)
+
+5. **Header Name**: The header to update (default: `Authorization`)
+
+6. **Header Prefix**: Text before token (default: `Bearer `)
+
+**Workflow**:
+1. Configure the plugin in the "Token Refresher" tab
+2. Click "Test Token Extraction" to verify configuration
+3. In Repeater, right-click and select `Token Refresher`
+4. Plugin executes auth request, extracts token, and updates your current request
+5. Send your updated request with fresh token
+
+**Example Configuration**:
+```
+Extraction Method: json
+Extraction Pattern: access_token
+Token Location: header
+Header Name: Authorization
+Header Prefix: Bearer
+```
+
+**Result in Repeater**:
+```
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+**Key Features**:
+- Full GUI configuration tab in Burp Suite
+- Test token extraction before use
+- Supports JSON path (dot notation) and regex extraction
+- Real-time response preview for debugging
+- Automatic header injection/replacement
+- Works only in Repeater (safety feature)
+- Detailed logging to Burp console
 
 ---
 
